@@ -108,12 +108,11 @@ td.c,th.c{text-align:center}td.n,th.n{text-align:right}
 <section id="v-status" hidden>
 <div class="box">
 <div class="row" style="justify-content:space-between"><h2>Who has sent</h2><label style="flex-direction:row;align-items:center;gap:8px">Date <input id="s-date" type="date" style="width:auto"></label></div>
-<p class="note" id="s-dead"></p>
 <div class="cards" id="s-cards"></div>
 </div>
 <div class="box">
 <div class="row" style="justify-content:space-between"><h2>Month view</h2><label style="flex-direction:row;align-items:center;gap:8px">Month <input id="s-month" type="month" style="width:auto"></label></div>
-<p class="note">✓ on time · L late · ✗ not sent</p>
+<p class="note">✓ sent · ✗ not sent</p>
 <div class="scroll"><table id="s-grid"></table></div>
 </div>
 </section>
@@ -172,7 +171,6 @@ const OUT=[
 // ===== SETTINGS =====
 // Paste the Google Apps Script web app link here (see README). Leave empty when opened as a Claude page.
 const API_URL='https://script.google.com/macros/s/AKfycbwnOTNLp8zBciF_k2iZ_n_oHdWex4LN_Xb34xULHotgnrddXuf7spuVfHIRMS4KHLv3wQ/exec';
-const DEADLINE_HOUR=12; // report for a day is due by 12:00 noon the next day
 const NUM=['gross','net','tc','pax','avg','tip','mgr','staff','bsb','mbowl','addons'];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,7 +191,6 @@ $('f-outlet').innerHTML=OUT.map(o=>`<option value="${o.id}">${esc(o.name)}${o.co
 $('f-date').value=yday();$('f-date').max=today();
 $('s-date').value=yday();$('sc-date').value=yday();$('s-month').value=yday().slice(0,7);
 $('x-from').value=yday().slice(0,8)+'01';$('x-to').value=yday();
-$('s-dead').textContent=`A day's report is due by ${DEADLINE_HOUR}:00 noon the next day.`;
 
 // ---- views ----
 const VIEWS=['submit','status','scorecard','export'];
@@ -236,16 +233,16 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();const msg=$('sa
 
 // ---- status ----
 function stateOf(o,d){const r=rows[docId(o,d)];if(!r)return d>=today()?'fut':'no';
- const due=parseYmd(addDays(d,1));due.setHours(DEADLINE_HOUR,0,0,0);return new Date(r.firstSubmittedAt||r.submittedAt)<=due?'ok':'late'}
+ return 'ok'}
 function renderStatus(){const d=$('s-date').value;
  $('s-cards').innerHTML=OUT.map(o=>{const s=stateOf(o.id,d),r=rows[docId(o.id,d)];
-  const lab={ok:'Sent on time',late:'Sent late',no:'Not sent',fut:'Not due yet'}[s];
+  const lab={ok:'Sent',no:'Not sent',fut:'Not sent yet'}[s];
   return `<div class="card"><b>${esc(o.name)}</b><span class="st ${s==='fut'?'no':s}">${lab}</span><span class="note">${r?'At '+esc(new Date(r.firstSubmittedAt||r.submittedAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+(r.edits?` · edited ${r.edits}×`:''):'—'}</span>${r?`<span class="note">Net ${peso(r.net)} · ${fmt(r.pax)} pax</span>`:''}</div>`}).join('');
  const m=$('s-month').value;if(!m)return;const[y,mo]=m.split('-').map(Number);const n=new Date(y,mo,0).getDate();
  let h='<tr><th class="name">Outlet</th>';for(let i=1;i<=n;i++)h+=`<th class="c">${i}</th>`;h+='<th class="c">Sent</th></tr>';
  for(const o of OUT){let sent=0,due=0;h+=`<tr><td class="name">${esc(o.id)}</td>`;
   for(let i=1;i<=n;i++){const d=`${m}-${pad(i)}`,s=stateOf(o.id,d);if(s!=='fut'){due++;if(s!=='no')sent++}
-   h+=`<td class="c"><span class="dot ${s}" title="${d}">${{ok:'✓',late:'L',no:'✗',fut:'·'}[s]}</span></td>`}
+   h+=`<td class="c"><span class="dot ${s}" title="${d}">${{ok:'✓',no:'✗',fut:'·'}[s]}</span></td>`}
   h+=`<td class="c"><b>${sent}/${due}</b></td></tr>`}
  $('s-grid').innerHTML=h;}
 $('s-date').addEventListener('change',renderStatus);$('s-month').addEventListener('change',renderStatus);
