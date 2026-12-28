@@ -14,7 +14,31 @@ h1{font-size:clamp(24px,5vw,34px);line-height:1.1}h2{font-size:20px}h3{font-size
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>
+/* ---- left menu (same on every page) ---- */
+.side{background:#0B4A2F;color:#fff;display:flex;flex-direction:column;gap:10px;padding:18px 12px;z-index:20;font-family:'Poppins',Arial,sans-serif}
+.side-logo{display:block;text-align:center}
+.side-logo img{height:72px;width:auto;display:inline-block}
+nav.side-nav{display:flex;flex-direction:column;gap:4px;margin:0;flex-wrap:nowrap}
+nav.side-nav a{color:#fff;text-decoration:none;font:600 14px 'Poppins',Arial,sans-serif;padding:10px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;min-height:44px;background:transparent}
+nav.side-nav a:hover{background:rgba(255,255,255,.12)}
+nav.side-nav a[aria-current=page]{background:#F5B82E;color:#1F2A24}
+nav.side-nav a:focus-visible{outline:3px solid #F5B82E;outline-offset:2px}
+.side-lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:12px 12px 2px}
+@media(min-width:900px){.side{position:fixed;top:0;left:0;bottom:0;width:220px;overflow-y:auto}body{padding-left:220px}}
+@media(max-width:899px){.side{position:sticky;top:0;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;overflow-x:auto}.side-logo img{height:38px}nav.side-nav{flex-direction:row}nav.side-nav a{white-space:nowrap;padding:8px 12px;min-height:40px}.side-lab{display:none}.side>*,nav.side-nav a{flex:none}nav.side-nav{flex:none}}
+@media print{.side{display:none}body{padding-left:0}}
 </style></head><body>
+<aside class="side"><a class="side-logo" href="./" aria-label="Home"><img src="img/logo-white.png" alt="Boat Noodle"></a>
+<nav class="side-nav" aria-label="Menu">
+<a href="#submit" data-v="submit">🏠 Home</a>
+<a href="#status" data-v="status">✅ Who has sent</a>
+<a href="#scorecard" data-v="scorecard">📋 Daily scorecard</a>
+<a href="#export" data-v="export">📥 Export to Excel</a>
+<div class="side-lab">Sales dashboard</div>
+<a href="dashboard.html#monthly">📊 Monthly sales</a>
+<a href="dashboard.html#weekly">📅 Weekly sales</a>
+</nav></aside>
 
 <style>
 .hero{background:var(--green);color:#fff}
@@ -27,9 +51,8 @@ nav a[aria-current=page]{background:var(--gold);color:#1F2A24}
 .chip{font:600 13px var(--body);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.16);align-self:flex-start}
 </style>
 <header class="hero"><div class="wrap">
-<div class="brand"><img class="brandlogo" src="img/logo-white.png" alt="Boat Noodle"><h1>Boat Noodle Philippines · Daily Sales</h1></div>
+<h1>Boat Noodle Philippines · Daily Sales</h1>
 <span class="chip" id="conn">Connecting…</span>
-<nav><a href="#submit" data-v="submit">Submit report</a><a href="#status" data-v="status">Who has sent</a><a href="#scorecard" data-v="scorecard">Daily scorecard</a><a href="#export" data-v="export">Export to Excel</a><a href="dashboard.html">📊 Sales dashboard</a></nav>
 </div></header>
 
 <style>
@@ -186,7 +209,9 @@ const fmt=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString('en-US',{minimum
 const peso=n=>n==null?'–':'₱'+fmt(n,0);
 const nice=s=>parseYmd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const oById=id=>OUT.find(o=>o.id===id);
-let db=null,assets=null,downloads=null,rows={},photoFile=null,mode=null;
+let db=null,assets=null,downloads=null,rows={},photoFile=null,mode=null,hist={};
+// Past days from the tracking file (up to 27 Dec 2026), used by the scorecard when no online report exists
+const rec=(o,d)=>rows[docId(o,d)]||hist[docId(o,d)]||null;
 
 $('f-outlet').innerHTML=OUT.map(o=>`<option value="${o.id}">${esc(o.name)}${o.code?' ('+o.code+')':''}</option>`).join('');
 $('f-date').value=yday();$('f-date').max=today();
@@ -251,17 +276,19 @@ $('s-date').addEventListener('change',renderStatus);$('s-month').addEventListene
 // ---- scorecard ----
 function delta(a,b){if(a==null||!b)return '';const p=(a/b-1)*100;return `<i class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),1)}% vs LW</i>`}
 function renderScore(){const d=$('sc-date').value,lw=addDays(d,-7);$('sc-title').textContent='Daily scorecard · '+nice(d);
- const R=OUT.map(o=>({o,r:rows[docId(o.id,d)],p:rows[docId(o.id,lw)]}));
+ const R=OUT.map(o=>({o,r:rec(o.id,d),p:rec(o.id,lw)}));
  const sum=(k,w='r')=>R.reduce((s,x)=>s+(x[w]?.[k]||0),0);
- const sent=R.filter(x=>x.r).length,net=sum('net'),netLW=sum('net','p'),pax=sum('pax'),gross=sum('gross'),hrs=sum('mgr')+sum('staff');
- const mtdStart=d.slice(0,8)+'01';let mtd=0;for(const id in rows){const r=rows[id];if(r.date>=mtdStart&&r.date<=d)mtd+=r.net||0}
- $('sc-kpis').innerHTML=[['Net sales, all outlets',peso(net),delta(net,netLW)],['Reports received',`${sent} of ${OUT.length}`,''],['Guests',fmt(pax),''],['Sales per pax',pax?'₱'+fmt(gross/pax,0):'–',''],['Net sales per labour hour',hrs?'₱'+fmt(net/hrs,0):'–',''],['Net sales month to date',peso(mtd),'']]
+ const sent=R.filter(x=>x.r&&!x.r.fromFile).length,fileDay=R.some(x=>x.r?.fromFile),net=sum('net'),netLW=sum('net','p'),pax=sum('pax'),gross=sum('gross'),hrs=sum('mgr')+sum('staff');
+ const mtdStart=d.slice(0,8)+'01';let mtd=0;for(let x=mtdStart;x<=d;x=addDays(x,1))for(const o of OUT)mtd+=rec(o.id,x)?.net||0;
+ $('sc-kpis').innerHTML=[['Net sales, all outlets',peso(net),delta(net,netLW)],['Reports received',`${sent} of ${OUT.length}`,fileDay?'<i>Figures from the tracking file</i>':''],['Guests',fmt(pax),''],['Sales per pax',pax&&gross?'₱'+fmt(gross/pax,0):'–',''],['Net sales per labour hour',hrs?'₱'+fmt(net/hrs,0):'–',''],['Net sales month to date',peso(mtd),'']]
   .map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
  const mx=Math.max(1,...R.map(x=>x.r?.net||0));
  $('sc-bars').innerHTML=R.map(x=>`<div><span>${esc(x.o.id)}</span><span>${x.r?`<s style="width:${(x.r.net/mx*100).toFixed(1)}%"></s>`:'<span class="note">not sent</span>'}</span><span class="calc" style="text-align:right">${x.r?peso(x.r.net):''}</span></div>`).join('');
  let h='<tr><th class="name">Outlet</th><th class="n">Net sales</th><th class="n">vs LW</th><th class="n">TC</th><th class="n">Pax</th><th class="n">Sales/pax</th><th class="n">Labour hrs</th><th class="n">Net/labour hr</th><th class="n">BSB</th><th class="n">Medium bowl</th><th class="n">Small bowl</th><th class="n">Bowl/pax</th><th class="n">Tips</th></tr>';
  for(const{o,r,p}of R){if(!r){h+=`<tr><td class="name">${esc(o.id)}</td><td colspan="12" class="note">Not sent</td></tr>`;continue}
-  const hr=(r.mgr||0)+(r.staff||0),lwp=p?.net?(r.net/p.net-1)*100:null;
+  const lwp=p?.net?(r.net/p.net-1)*100:null;
+  if(r.fromFile){h+=`<tr><td class="name">${esc(o.id)}</td><td class="n">${fmt(r.net,0)}</td><td class="n ${lwp==null?'':lwp>=0?'up':'dn'}">${lwp==null?'–':(lwp>=0?'+':'')+fmt(lwp,1)+'%'}</td><td class="n">–</td><td class="n">${fmt(r.pax)}</td><td colspan="8" class="note">From the tracking file (net sales and pax only)</td></tr>`;continue}
+  const hr=(r.mgr||0)+(r.staff||0);
   h+=`<tr><td class="name">${esc(o.id)}</td><td class="n">${fmt(r.net,0)}</td><td class="n ${lwp==null?'':lwp>=0?'up':'dn'}">${lwp==null?'–':(lwp>=0?'+':'')+fmt(lwp,1)+'%'}</td><td class="n">${fmt(r.tc)}</td><td class="n">${fmt(r.pax)}</td><td class="n">${r.pax?fmt(r.gross/r.pax,0):'–'}</td><td class="n">${fmt(hr,1)}</td><td class="n">${hr?fmt(r.net/hr,0):'–'}</td><td class="n">${fmt(r.bsb)}</td><td class="n">${fmt(r.mbowl)}</td><td class="n">${fmt(r.addons)}</td><td class="n">${r.pax?fmt(r.bowl/r.pax,2):'–'}</td><td class="n">${fmt(r.tip,0)}</td></tr>`}
  $('sc-table').innerHTML=h;
  $('sc-pics').innerHTML=R.filter(x=>picUrl(x.r)||x.r?.remarks).map(x=>`<div class="card"><b>${esc(x.o.name)}</b>${picUrl(x.r)?`<a href="${esc(picUrl(x.r))}"><img class="pic" src="${esc(picUrl(x.r))}" alt="Item-sold report, ${esc(x.o.id)}"></a>`:''}${x.r.remarks?`<span class="note">${esc(x.r.remarks)}</span>`:''}</div>`).join('');}
@@ -295,16 +322,19 @@ $('x-go').addEventListener('click',async()=>{const msg=$('x-msg');const a=$('x-f
 function render(){const v=location.hash.slice(1);if(v==='status')renderStatus();else if(v==='scorecard')renderScore();checkExists()}
 show();calc();
 // ---- store: Google Apps Script link (GitHub, no sign-in) or Claude page ----
-const picUrl=r=>!r?null:r.photoUrl&&/^https:\/\//.test(r.photoUrl)?r.photoUrl:r.photoId&&mode==='claude'?'/_blob/'+encodeURIComponent(r.photoId):null;
+function picUrl(r){return !r?null:r.photoUrl&&/^https:\/\//.test(r.photoUrl)?r.photoUrl:r.photoId&&mode==='claude'?'/_blob/'+encodeURIComponent(r.photoId):null}
 async function apiGet(p){const r=await fetch(API_URL+'?'+new URLSearchParams(p));const j=await r.json();if(!j.ok)throw new Error(j.error||'load failed');return j}
 async function apiPost(b){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(j.error||'save failed');return j}
 async function saveRec(id,rec){if(mode==='api'){await apiPost({action:'set',id,data:rec});await loadApi()}else await db.collection('reports').doc(id).set(rec)}
 function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>no(new Error('Could not read the photo'));im.src=URL.createObjectURL(file)})}
 async function savePhoto(file,id){if(mode==='api'){const data=(await shrink(file)).split(',')[1];const j=await apiPost({action:'photo',name:id+'.jpg',data});return{id:j.id,url:j.url}}
  if(!assets)throw new Error('Photo upload is not available here.');const up=await assets.upload(file);return{id:up.id,url:null}}
+async function loadHist(){try{const j=await apiGet({action:'history'});const L=j.csv.trim().split('\n');L.shift();const n={};const K=['MOA','GC','BT','SR'];
+ for(const line of L){const c=line.split(',');K.forEach((k,i)=>{if(c[1+i*2]!=='')n[docId(k,c[0])]={outlet:k,date:c[0],net:+c[1+i*2],pax:+(c[2+i*2]||0),fromFile:true}})}hist=n;render()}catch(e){}}
 async function loadApi(){const j=await apiGet({action:'list'});const n={};(j.docs||[]).forEach(d=>n[d.id]=d.data);rows=n;render()}
 (async()=>{
  if(API_URL){mode='api';$('conn').textContent='Connecting…';
+  loadHist();
   try{await loadApi();$('conn').textContent='🟢 Online · reports go to the shared record';setInterval(()=>loadApi().catch(()=>{}),60000)}
   catch(e){$('conn').textContent='🔴 Cannot reach the record. Check the internet and reload.'}
   return}

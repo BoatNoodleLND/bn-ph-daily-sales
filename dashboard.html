@@ -59,17 +59,39 @@ svg .grid line{stroke:var(--line)}svg .grid path{display:none}
 svg .axis path,svg .axis line{stroke:var(--line)}
 .msg{padding:18px;text-align:center;color:var(--soft)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-@media print{nav.tabs,.controls{display:none}section[hidden]{display:block!important}}
+@media print{.controls{display:none}section[hidden]{display:block!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style>
+/* ---- left menu (same on every page) ---- */
+.side{background:#0B4A2F;color:#fff;display:flex;flex-direction:column;gap:10px;padding:18px 12px;z-index:20;font-family:'Poppins',Arial,sans-serif}
+.side-logo{display:block;text-align:center}
+.side-logo img{height:72px;width:auto;display:inline-block}
+nav.side-nav{display:flex;flex-direction:column;gap:4px;margin:0;flex-wrap:nowrap}
+nav.side-nav a{color:#fff;text-decoration:none;font:600 14px 'Poppins',Arial,sans-serif;padding:10px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;min-height:44px;background:transparent}
+nav.side-nav a:hover{background:rgba(255,255,255,.12)}
+nav.side-nav a[aria-current=page]{background:#F5B82E;color:#1F2A24}
+nav.side-nav a:focus-visible{outline:3px solid #F5B82E;outline-offset:2px}
+.side-lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:12px 12px 2px}
+@media(min-width:900px){.side{position:fixed;top:0;left:0;bottom:0;width:220px;overflow-y:auto}body{padding-left:220px}}
+@media(max-width:899px){.side{position:sticky;top:0;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;overflow-x:auto}.side-logo img{height:38px}nav.side-nav{flex-direction:row}nav.side-nav a{white-space:nowrap;padding:8px 12px;min-height:40px}.side-lab{display:none}.side>*,nav.side-nav a{flex:none}nav.side-nav{flex:none}}
+@media print{.side{display:none}body{padding-left:0}}
 </style></head><body>
+<aside class="side"><a class="side-logo" href="./" aria-label="Home"><img src="img/logo-white.png" alt="Boat Noodle"></a>
+<nav class="side-nav" aria-label="Menu">
+<a href="./">🏠 Home</a>
+<a href="./#status">✅ Who has sent</a>
+<a href="./#scorecard">📋 Daily scorecard</a>
+<a href="./#export">📥 Export to Excel</a>
+<div class="side-lab">Sales dashboard</div>
+<a href="#monthly" data-v="monthly">📊 Monthly sales</a>
+<a href="#weekly" data-v="weekly">📅 Weekly sales</a>
+</nav></aside>
 <header class="hero"><div class="wrap">
-<div class="logo"><img src="img/logo-white.png" alt="Boat Noodle"></div>
 <div><h1>Boat Noodle Philippines · Sales Dashboard</h1>
 <p>Net sales from the outlets' daily reports, with history from the tracking file</p>
 <span class="chip" id="status">Loading…</span></div>
 </div></header>
 <div class="wrap">
-<nav class="tabs"><a href="#monthly" data-v="monthly">📊 Monthly</a><a href="#weekly" data-v="weekly">📅 Weekly</a><a href="./">📝 Submit report</a></nav>
 <div class="controls">
 <div class="seg" role="group" aria-label="Outlet">
 <button data-s="All" aria-pressed="true">Total (4 stores)</button><button data-s="MOA" aria-pressed="false">MOA</button><button data-s="GC" aria-pressed="false">GC</button><button data-s="BT" aria-pressed="false">Tower</button><button data-s="SR" aria-pressed="false">Sta. Rosa</button>
@@ -77,7 +99,7 @@ svg .axis path,svg .axis line{stroke:var(--line)}
 <label class="pick">Month<select id="month"></select></label>
 </div>
 <main>
-<p class="lede" id="lede">Loading sales…</p>
+<p class="lede" id="lede" hidden>Loading sales…</p>
 <p class="note" id="period"></p>
 
 <section id="v-monthly">
@@ -272,7 +294,7 @@ function render(){if(!DATA)return;lede();
   if(state.view==='weekly')renderWeekly();else renderMonthly();}
 function show(){const v=location.hash==='#weekly'?'weekly':'monthly';state.view=v;
   $('v-monthly').hidden=v!=='monthly';$('v-weekly').hidden=v!=='weekly';
-  document.querySelectorAll('nav.tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});render();}
+  document.querySelectorAll('nav.side-nav a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});render();}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{scope=b.dataset.s;render();}));
 $('month').addEventListener('change',render);
 addEventListener('hashchange',show);
