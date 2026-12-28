@@ -20,13 +20,14 @@ h1{font-size:clamp(24px,5vw,34px);line-height:1.1}h2{font-size:20px}h3{font-size
 .hero{background:var(--green);color:#fff}
 .hero .wrap{padding-block:22px 18px;display:flex;flex-direction:column;gap:6px}
 .hero h1{color:#fff}.hero p{margin:0;opacity:.9}
+.brand{display:flex;align-items:center;gap:12px}.brandlogo{height:52px;width:auto;flex:none}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.14);min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:var(--gold);color:#1F2A24}
 .chip{font:600 13px var(--body);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.16);align-self:flex-start}
 </style>
 <header class="hero"><div class="wrap">
-<h1>Boat Noodle Philippines · Daily Sales</h1>
+<div class="brand"><img class="brandlogo" src="img/logo-white.png" alt="Boat Noodle"><h1>Boat Noodle Philippines · Daily Sales</h1></div>
 <span class="chip" id="conn">Connecting…</span>
 <nav><a href="#submit" data-v="submit">Submit report</a><a href="#status" data-v="status">Who has sent</a><a href="#scorecard" data-v="scorecard">Daily scorecard</a><a href="#export" data-v="export">Export to Excel</a></nav>
 </div></header>

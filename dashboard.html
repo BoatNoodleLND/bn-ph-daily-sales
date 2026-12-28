@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boat Noodle PH · Sales Dashboard</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F6F9F7;--card:#fff;--ink:#1B2A22;--soft:#5A6B62;--line:#D5E5DA;--green:#0F5C3A;--green2:#1E7A4F;--tint:#EEF7F1;--gold:#F5B82E;
+--ok:#1E7A3C;--okbg:#E3F4E8;--bad:#B3261E;--badbg:#FBE3E1;--na:#ECEFED;--ly:#C9D6CE;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1A14;--card:#16241C;--ink:#E6F0EA;--soft:#9DB2A6;--line:#2A3D32;--green:#7FD1A3;--green2:#5FC08A;--tint:#1C2E24;
+--ok:#7FD1A3;--okbg:#1E3A2A;--bad:#F2A59E;--badbg:#3E2321;--na:#253229;--ly:#3B5246;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Poppins',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.hero{background:#0F5C3A;color:#fff}
+.hero .wrap{display:flex;gap:14px;align-items:center;padding-block:16px;flex-wrap:wrap}
+.logo{background:#fff;border-radius:14px;padding:6px 10px;display:flex;align-items:center}
+.logo img{height:54px;width:auto;display:block}
+.hero h1{margin:0;font-size:clamp(20px,4.5vw,28px);line-height:1.15;color:#fff}
+.hero p{margin:2px 0 0;opacity:.85;font-size:13px}
+.chip{display:inline-block;font:600 12px 'Poppins',Arial;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:6px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav.tabs a{flex:1 1 140px;text-align:center;text-decoration:none;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px}
+nav.tabs a[aria-current=page]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 420px}
+.seg button{flex:1 1 90px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 13px 'Poppins',Arial;padding:8px 10px;border-radius:12px;cursor:pointer;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1F2A24}
+label.pick{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--soft)}
+select{font:600 15px 'Poppins',Arial;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
+.lede{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
+.note{font-size:12px;color:var(--soft);margin:0}
+h2{font-size:18px;margin:8px 0 0;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:14px;font-weight:600}
+.kpi h3{font-size:12px;color:var(--soft)}
+.big{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--soft)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;background:var(--na);font-variant-numeric:tabular-nums}
+.good{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:10px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--green);color:var(--bg);font-weight:600;font-size:12px}
+tbody td{border-top:1px solid var(--line)}
+tbody td:first-child{font-weight:600}
+tr.tot td{background:var(--tint);font-weight:700}
+.chart{position:relative;min-height:270px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.15);border-radius:10px;padding:7px 9px;font-size:12px;white-space:nowrap;line-height:1.5;z-index:2}
+svg text{fill:var(--soft);font:11px 'Poppins',Arial}
+svg .grid line{stroke:var(--line)}svg .grid path{display:none}
+svg .axis path,svg .axis line{stroke:var(--line)}
+.msg{padding:18px;text-align:center;color:var(--soft)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+@media print{nav.tabs,.controls{display:none}section[hidden]{display:block!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<div class="logo"><img src="img/logo.png" alt="Boat Noodle"></div>
+<div><h1>Boat Noodle Philippines · Sales Dashboard</h1>
+<p>Net sales from the outlets' daily reports, with history from the tracking file</p>
+<span class="chip" id="status">Loading…</span></div>
+</div></header>
+<div class="wrap">
+<nav class="tabs"><a href="#monthly" data-v="monthly">📊 Monthly</a><a href="#weekly" data-v="weekly">📅 Weekly</a><a href="index.html">📝 Submit report</a></nav>
+<div class="controls">
+<div class="seg" role="group" aria-label="Outlet">
+<button data-s="All" aria-pressed="true">Total (4 stores)</button><button data-s="MOA" aria-pressed="false">MOA</button><button data-s="GC" aria-pressed="false">GC</button><button data-s="BT" aria-pressed="false">Tower</button><button data-s="SR" aria-pressed="false">Sta. Rosa</button>
+</div>
+<label class="pick">Month<select id="month"></select></label>
+</div>
+<main>
+<p class="lede" id="lede">Loading sales…</p>
+<p class="note" id="period"></p>
+
+<section id="v-monthly">
+<div class="kpis" id="kpis"></div>
+<h2 id="h-tbl"></h2>
+<div class="grid2">
+<div class="tw"><table><thead><tr><th id="t1-h">—</th><th id="t1-cur">—</th><th>vs YoY</th><th>%</th><th>vs MoM</th><th>%</th></tr></thead><tbody id="t1"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Outlet · Sales</th><th id="t2-cur">—</th><th>YoY %</th><th>MoM %</th><th>Pax</th><th>Sales/pax</th></tr></thead><tbody id="t2"></tbody></table></div>
+</div>
+<div class="card"><h3 id="h-trend">Monthly sales: this year vs last year</h3>
+<div class="legend"><span><i class="sw" style="background:var(--green2)"></i>This year</span><span><i class="sw" style="background:var(--ly)"></i>Last year</span></div>
+<div class="chart" id="c-month"></div><p class="note">* Month to date: last year compared over the same days.</p></div>
+</section>
+
+<section id="v-weekly" hidden>
+<h2 id="h-wk1">Current month weekly comparison</h2>
+<p class="note">Week 1 = days 1–7, Week 2 = 8–14, Week 3 = 15–21, Week 4 = 22–28, Week 5 = 29 to month end. Last year is the same weekdays one year earlier (364 days). Last month is the same week of the month before.</p>
+<div class="tw"><table><thead><tr><th>Week</th><th>Days</th><th id="w1-cur">—</th><th>vs YoY</th><th>%</th><th>vs MoM</th><th>%</th></tr></thead><tbody id="w1"></tbody></table></div>
+<h2 id="h-wk2">Weekly YoY comparison by month</h2>
+<div class="tw"><table><thead><tr id="w2-h"></tr></thead><tbody id="w2"></tbody></table></div>
+<h2 id="h-wk3">Weekly MoM comparison by month</h2>
+<div class="tw"><table><thead><tr id="w3-h"></tr></thead><tbody id="w3"></tbody></table></div>
+<div class="card"><h3 id="h-wchart">Weekly sales, last 6 months</h3>
+<div class="legend"><span><i class="sw" style="background:var(--ok)"></i>Up on last year</span><span><i class="sw" style="background:var(--bad)"></i>Down on last year</span></div>
+<div class="chart" id="c-week"></div></div>
+</section>
+<p class="note" id="foot"></p>
+</main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(()=>{
+const API_URL='https://script.google.com/macros/s/AKfycbwnOTNLp8zBciF_k2iZ_n_oHdWex4LN_Xb34xULHotgnrddXuf7spuVfHIRMS4KHLv3wQ/exec';
+const OUTLETS=['MOA','GC','BT','SR'];
+const NAMES={All:'Total (4 stores)',MOA:'SM Mall of Asia',GC:'SM Grand Central',BT:'Bench Tower BGC',SR:'SM Sta. Rosa'};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const $=(id)=>document.getElementById(id);
+const DAY=86400000;
+const F0=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const peso=(v)=>v==null?'–':'₱'+F0.format(v);
+const num=(v)=>v==null?'–':F0.format(v);
+const pct=(a,b)=>a==null||b==null||!b?null:a/b*100;
+const pill=(v)=>{const s=document.createElement('span');s.className='pill'+(v==null?'':v>=100?' good':' bad');s.textContent=v==null?'–':v.toFixed(0)+'%';return s;};
+const t=(d)=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
+const iso=(ms)=>new Date(ms).toISOString().slice(0,10);
+const daysIn=(ym)=>new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate();
+const shiftM=(ym,k)=>{let y=+ym.slice(0,4),m=+ym.slice(5,7)+k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0');};
+const lbl=(ym)=>MON[+ym.slice(5,7)-1]+'-'+ym.slice(2,4);
+let scope='All',DATA=null; // DATA: Map date -> {MOA:{net,pax},...}
+const state={view:'monthly'};
+
+// ---- data ----
+async function load(){
+  const [h,l]=await Promise.all([fetch(API_URL+'?action=history').then(r=>r.json()),fetch(API_URL+'?action=list').then(r=>r.json())]);
+  if(!h.ok||!l.ok)throw new Error(h.error||l.error||'load failed');
+  const m=new Map();
+  const lines=h.csv.trim().split('\n');const head=lines.shift().split(',');
+  for(const line of lines){const c=line.split(',');const d=c[0];const o={};
+    OUTLETS.forEach((k,i)=>{const n=c[1+i*2],p=c[2+i*2];if(n!==''&&n!=null)o[k]={net:+n,pax:+(p||0),src:'file'};});m.set(d,o);}
+  let reports=0;
+  for(const doc of l.docs){const r=doc.data;if(!r||!OUTLETS.includes(r.outlet)||!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))continue;
+    if(r.net==null)continue;if(!m.has(r.date))m.set(r.date,{});m.get(r.date)[r.outlet]={net:+r.net,pax:+(r.pax||0),src:'report'};reports++;}
+  DATA=m;return reports;
+}
+const val=(d,s)=>{const o=DATA.get(d);if(!o)return null;if(s==='All'){let n=0,p=0,any=false;for(const k of OUTLETS){if(o[k]){n+=o[k].net;p+=o[k].pax;any=true;}}return any?{net:n,pax:p}:null;}return o[s]||null;};
+function sumRange(s,fromMs,toMs){let n=0,p=0,k=0;for(let x=fromMs;x<=toMs;x+=DAY){const v=val(iso(x),s);if(v){n+=v.net;p+=v.pax;k++;}}return k?{net:n,pax:p,days:k}:null;}
+function lastDay(ym){let best=0;for(const d of DATA.keys())if(d.startsWith(ym)){const dd=+d.slice(8,10);if(dd>best)best=dd;}return best;}
+function months(){const s=new Set();for(const d of DATA.keys())s.add(d.slice(0,7));return [...s].sort().reverse();}
+
+// month figures for scope: current, LY, LM
+function monthFig(s,ym){
+  const ld=lastDay(ym);if(!ld)return null;const full=ld===daysIn(ym);
+  const start=t(ym+'-01'),end=t(ym+'-'+String(ld).padStart(2,'0'));
+  const cur=sumRange(s,start,end);
+  const lyM=shiftM(ym,-12);
+  const ly=full?sumRange(s,t(lyM+'-01'),t(lyM+'-'+daysIn(lyM))):sumRange(s,start-364*DAY,end-364*DAY);
+  const lmM=shiftM(ym,-1),lmTo=full?daysIn(lmM):Math.min(ld,daysIn(lmM));
+  const lm=sumRange(s,t(lmM+'-01'),t(lmM+'-'+String(lmTo).padStart(2,'0')));
+  return {ym,ld,full,cur,ly,lm};
+}
+const WEEKS=[[1,7],[8,14],[15,21],[22,28],[29,31]];
+function weekFig(s,ym,w,capDay){
+  const [a,b0]=WEEKS[w];const b=Math.min(b0,daysIn(ym),capDay);if(a>b)return null;
+  const from=t(ym+'-'+String(a).padStart(2,'0')),to=t(ym+'-'+String(b).padStart(2,'0'));
+  const cur=sumRange(s,from,to);const ly=sumRange(s,from-364*DAY,to-364*DAY);
+  const lmM=shiftM(ym,-1),lmB=Math.min(b,daysIn(lmM));let lm=null;
+  if(a<=lmB)lm=sumRange(s,t(lmM+'-'+String(a).padStart(2,'0')),t(lmM+'-'+String(lmB).padStart(2,'0')));
+  return {a,b,cur,ly,lm,part:b<Math.min(b0,daysIn(ym))};
+}
+
+// ---- render ----
+function td(text,cls){const e=document.createElement('td');e.textContent=text;if(cls)e.className=cls;return e;}
+function tdNode(n){const e=document.createElement('td');e.append(n);return e;}
+function sel(){return $('month').value;}
+
+function renderMonthly(){
+  const ym=sel(),f=monthFig(scope,ym);if(!f)return;
+  const L=lbl(ym)+(f.full?'':' (MTD)');
+  const rows=[['Sales',f.cur?.net,f.ly?.net,f.lm?.net,peso],['Pax',f.cur?.pax,f.ly?.pax,f.lm?.pax,num],
+    ['Sales/pax',f.cur&&f.cur.pax?f.cur.net/f.cur.pax:null,f.ly&&f.ly.pax?f.ly.net/f.ly.pax:null,f.lm&&f.lm.pax?f.lm.net/f.lm.pax:null,peso]];
+  // KPI cards
+  const k=$('kpis');k.replaceChildren();
+  for(const [name,c,y,m,fm] of rows){const d=document.createElement('div');d.className='card kpi';
+    const h=document.createElement('h3');h.textContent=name+' · '+L;const b=document.createElement('div');b.className='big';b.textContent=fm(c);
+    const ch=document.createElement('div');ch.className='chips';ch.append('vs LY ',pill(pct(c,y)),' vs LM ',pill(pct(c,m)));d.append(h,b,ch);k.append(d);}
+  // table 1
+  $('h-tbl').textContent=NAMES[scope]+' · '+L;$('t1-h').textContent=NAMES[scope];$('t1-cur').textContent=L;
+  const t1=$('t1');t1.replaceChildren();
+  for(const [name,c,y,m,fm] of rows){const tr=document.createElement('tr');tr.append(td(name),td(fm(c)),td(fm(y)),tdNode(pill(pct(c,y))),td(fm(m)),tdNode(pill(pct(c,m))));t1.append(tr);}
+  // table 2: all outlets
+  $('t2-cur').textContent=L;const t2=$('t2');t2.replaceChildren();
+  for(const s of ['All',...OUTLETS]){const g=monthFig(s,ym);const tr=document.createElement('tr');if(s==='All')tr.className='tot';
+    tr.append(td(s==='All'?'Total (4 stores)':NAMES[s]),td(peso(g?.cur?.net)),tdNode(pill(pct(g?.cur?.net,g?.ly?.net))),tdNode(pill(pct(g?.cur?.net,g?.lm?.net))),td(num(g?.cur?.pax)),td(peso(g?.cur&&g.cur.pax?g.cur.net/g.cur.pax:null)));t2.append(tr);}
+  $('h-trend').textContent='Monthly sales, '+NAMES[scope]+': this year vs last year';
+  drawMonthChart(ym);
+}
+
+function renderWeekly(){
+  const ym=sel(),ld=lastDay(ym);if(!ld)return;
+  $('h-wk1').textContent=`${NAMES[scope]} · ${lbl(ym)} weekly comparison`;$('w1-cur').textContent=lbl(ym);
+  const w1=$('w1');w1.replaceChildren();let tc=0,tl=0,tm=0;
+  for(let w=0;w<5;w++){const [a,b0]=WEEKS[w];if(a>daysIn(ym))continue;const f=weekFig(scope,ym,w,ld);const tr=document.createElement('tr');
+    if(!f){tr.append(td('Week '+(w+1)),td(a+'–'+Math.min(b0,daysIn(ym))),td('–'),td('–'),tdNode(pill(null)),td('–'),tdNode(pill(null)));w1.append(tr);continue;}
+    tc+=f.cur?.net||0;tl+=f.ly?.net||0;tm+=f.lm?.net||0;
+    tr.append(td('Week '+(w+1)),td(f.a+'–'+f.b+(f.part?' (so far)':'')),td(peso(f.cur?.net)),td(peso(f.ly?.net)),tdNode(pill(pct(f.cur?.net,f.ly?.net))),td(peso(f.lm?.net)),tdNode(pill(pct(f.cur?.net,f.lm?.net))));w1.append(tr);}
+  const tr=document.createElement('tr');tr.className='tot';tr.append(td('Total'),td('1–'+ld),td(peso(tc)),td(peso(tl)),tdNode(pill(pct(tc,tl))),td(peso(tm)),tdNode(pill(pct(tc,tm))));w1.append(tr);
+  // 6-month grids
+  const ms=[];for(let i=0;i<6;i++)ms.push(shiftM(ym,-i));
+  for(const [hid,bid,title,key] of [['w2-h','w2','Weekly YoY comparison by month','ly'],['w3-h','w3','Weekly MoM comparison by month','lm']]){
+    $(hid==='w2-h'?'h-wk2':'h-wk3').textContent=title+' · '+NAMES[scope];
+    const h=$(hid);h.replaceChildren();const th0=document.createElement('th');th0.textContent=scope==='All'?'4 Stores':scope;h.append(th0);
+    for(const m of ms){const th=document.createElement('th');th.textContent=lbl(m);h.append(th);}
+    const tb=$(bid);tb.replaceChildren();
+    for(let w=0;w<5;w++){const tr=document.createElement('tr');tr.append(td('Week '+(w+1)));
+      for(const m of ms){const l=lastDay(m);const f=l?weekFig(scope,m,w,l):null;tr.append(tdNode(pill(f?pct(f.cur?.net,f[key]?.net):null)));}
+      tb.append(tr);}
+  }
+  $('h-wchart').textContent='Weekly sales, '+NAMES[scope]+', last 6 months';
+  drawWeekChart(ms.slice().reverse());
+}
+
+function tooltip(el){const tip=document.createElement('div');tip.className='tip';tip.hidden=true;el.append(tip);
+  return {show(ev,lines){tip.replaceChildren();lines.forEach((l,i)=>{const d=document.createElement('div');d.textContent=l;if(!i)d.style.fontWeight='600';tip.append(d);});tip.hidden=false;
+    const [x,y]=d3.pointer(ev,el);tip.style.left=Math.min(Math.max(0,x+12),el.clientWidth-tip.offsetWidth)+'px';tip.style.top=Math.max(0,y-60)+'px';},hide(){tip.hidden=true;}};}
+const money=(v)=>'₱'+d3.format('.2~s')(v).replace('G','B');
+
+function drawMonthChart(ym){
+  const el=$('c-month');el.replaceChildren();const rows=[];
+  for(let i=11;i>=0;i--){const m=shiftM(ym,-i),f=monthFig(scope,m);if(f&&f.cur)rows.push({m,label:lbl(m)+(f.full?'':'*'),cur:f.cur.net,ly:f.ly?.net??null});}
+  if(!rows.length){el.innerHTML='<p class="msg">No data.</p>';return;}
+  const W=Math.max(280,el.clientWidth),H=260,mg={t:12,r:8,b:28,l:58};
+  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Monthly sales this year and last year');
+  const x0=d3.scaleBand().domain(rows.map(r=>r.m)).range([mg.l,W-mg.r]).paddingInner(.25).paddingOuter(.1);
+  const x1=d3.scaleBand().domain(['ly','cur']).range([0,x0.bandwidth()]).padding(.08);
+  const y=d3.scaleLinear().domain([0,d3.max(rows,r=>Math.max(r.cur,r.ly||0))||1]).nice().range([H-mg.b,mg.t]);
+  svg.append('g').attr('class','grid').attr('transform',`translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-mg.l-mg.r)).tickFormat(''));
+  svg.append('g').attr('class','axis').attr('transform',`translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(money).tickSizeOuter(0));
+  const step=Math.max(1,Math.ceil(60/x0.step()));
+  svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-mg.b})`).call(d3.axisBottom(x0).tickValues(rows.filter((r,i)=>(rows.length-1-i)%step===0).map(r=>r.m)).tickFormat(k=>rows.find(r=>r.m===k).label).tickSizeOuter(0));
+  const g=svg.append('g').selectAll('g').data(rows).join('g').attr('transform',r=>`translate(${x0(r.m)},0)`);
+  g.filter(r=>r.ly!=null).append('rect').attr('x',x1('ly')).attr('width',x1.bandwidth()).attr('y',r=>y(r.ly)).attr('height',r=>y(0)-y(r.ly)).attr('rx',2).style('fill','var(--ly)');
+  g.append('rect').attr('x',x1('cur')).attr('width',x1.bandwidth()).attr('y',r=>y(r.cur)).attr('height',r=>y(0)-y(r.cur)).attr('rx',2).style('fill','var(--green2)');
+  const tp=tooltip(el);
+  g.append('rect').attr('width',x0.bandwidth()).attr('y',mg.t).attr('height',H-mg.b-mg.t).style('fill','transparent')
+    .on('pointerenter pointermove',(ev,r)=>{const p=pct(r.cur,r.ly);tp.show(ev,[r.label,'This year: '+peso(r.cur),'Last year: '+peso(r.ly),'YoY: '+(p==null?'–':p.toFixed(1)+'%')]);}).on('pointerleave',()=>tp.hide());
+}
+function drawWeekChart(ms){
+  const el=$('c-week');el.replaceChildren();const rows=[];
+  for(const m of ms){const l=lastDay(m);if(!l)continue;for(let w=0;w<5;w++){const f=weekFig(scope,m,w,l);if(f&&f.cur)rows.push({k:m+'w'+w,label:lbl(m)+' W'+(w+1),cur:f.cur.net,ly:f.ly?.net??null,days:f.a+'–'+f.b});}}
+  if(!rows.length){el.innerHTML='<p class="msg">No data.</p>';return;}
+  const W=Math.max(280,el.clientWidth),H=260,mg={t:12,r:8,b:28,l:58};
+  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Weekly sales for the last six months, coloured by whether each week was up or down on last year');
+  const x=d3.scaleBand().domain(rows.map(r=>r.k)).range([mg.l,W-mg.r]).padding(.2);
+  const y=d3.scaleLinear().domain([0,d3.max(rows,r=>r.cur)||1]).nice().range([H-mg.b,mg.t]);
+  svg.append('g').attr('class','grid').attr('transform',`translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-mg.l-mg.r)).tickFormat(''));
+  svg.append('g').attr('class','axis').attr('transform',`translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(money).tickSizeOuter(0));
+  svg.append('g').attr('class','axis').attr('transform',`translate(0,${H-mg.b})`).call(d3.axisBottom(x).tickValues(rows.filter(r=>r.k.endsWith('w0')).map(r=>r.k)).tickFormat(k=>lbl(k.slice(0,7))).tickSizeOuter(0));
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.k)).attr('width',x.bandwidth()).attr('y',r=>y(r.cur)).attr('height',r=>y(0)-y(r.cur)).attr('rx',2)
+    .style('fill',r=>{const p=pct(r.cur,r.ly);return p==null?'var(--ly)':p>=100?'var(--ok)':'var(--bad)';});
+  const tp=tooltip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x',r=>x(r.k)-x.step()*x.padding()/2).attr('width',x.step()).attr('y',mg.t).attr('height',H-mg.b-mg.t).style('fill','transparent')
+    .on('pointerenter pointermove',(ev,r)=>{const p=pct(r.cur,r.ly);tp.show(ev,[r.label+' (days '+r.days+')','Sales: '+peso(r.cur),'Last year: '+peso(r.ly),'YoY: '+(p==null?'–':p.toFixed(1)+'%')]);}).on('pointerleave',()=>tp.hide());
+}
+
+function lede(){const ym=sel(),f=monthFig(scope,ym);if(!f)return;const L=lbl(ym)+(f.full?'':' (MTD)');
+  const yo=pct(f.cur?.net,f.ly?.net),mo=pct(f.cur?.net,f.lm?.net);
+  $('lede').textContent=`${NAMES[scope]}, ${L}: sales ${peso(f.cur?.net)} — ${yo==null?'no last-year figure':yo.toFixed(1)+'% of last year'}, ${mo==null?'no last-month figure':mo.toFixed(1)+'% of last month'}.`;
+  $('period').textContent=f.full?`Full month. Compared with the whole of ${lbl(shiftM(ym,-12))} and ${lbl(shiftM(ym,-1))}.`
+    :`Month to date: 1–${f.ld} ${MONF[+ym.slice(5,7)-1]}. Last year is the same weekdays a year earlier; last month is days 1–${Math.min(f.ld,daysIn(shiftM(ym,-1)))}.`;}
+function render(){if(!DATA)return;lede();
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===scope)));
+  if(state.view==='weekly')renderWeekly();else renderMonthly();}
+function show(){const v=location.hash==='#weekly'?'weekly':'monthly';state.view=v;
+  $('v-monthly').hidden=v!=='monthly';$('v-weekly').hidden=v!=='weekly';
+  document.querySelectorAll('nav.tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});render();}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{scope=b.dataset.s;render();}));
+$('month').addEventListener('change',render);
+addEventListener('hashchange',show);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150);});
+addEventListener('beforeprint',()=>{renderMonthly();renderWeekly();});
+
+async function start(){
+  try{const reports=await load();
+    const ms=months();const sel=$('month');const cur=sel.value;
+    sel.replaceChildren(...ms.map(m=>{const l=lastDay(m);return new Option(lbl(m)+(l===daysIn(m)?'':' (MTD)'),m);}));
+    if(cur&&ms.includes(cur))sel.value=cur;
+    let last='';for(const d of DATA.keys())if(d>last)last=d;
+    const o=DATA.get(last)||{};const n=OUTLETS.filter(k=>o[k]).length;
+    $('status').textContent=`🟢 Live · data to ${new Date(t(last)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} · ${n}/4 outlets reported that day`;
+    $('foot').textContent=`Sales = net sales. Up to 27 Dec 2026 from the tracking file; after that from the outlets' daily reports (${reports} reports so far). Refreshes every 5 minutes.`;
+    show();
+  }catch(e){$('status').textContent='⚠️ Could not load data';$('lede').textContent='Could not load the sales data. Please refresh the page. ('+(e.message||e)+')';}
+}
+start();setInterval(start,5*60*1000);
+})();
+</script>
+</body></html>
