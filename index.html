@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boat Noodle PH Daily Sales</title>
+<meta name="claude:search" content="A daily sales report page for Boat Noodle outlets in the Philippines. Outlet managers enter the day's sales, guest count, hours and bowl counts, attach the item-sold photo, and submit. A status board shows which outlets have sent, a daily scorecard compares outlets, and an export builds an Excel file in the tracking-sheet layout.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#fff;--ink:#1F2A24;--soft:#5A6B62;--green:#0F5C3A;--green2:#1E7A4F;--tint:#EEF5F0;--line:#D9E6DD;--gold:#F5B82E;--goldt:#FFF6DE;--ok:#1E7A4F;--okt:#D8F0DF;--mid:#9A6A00;--midt:#FFE7A3;--bad:#B3261E;--badt:#F6D3CF;--head:'Poppins',Arial,sans-serif;--body:'Inter',Arial,sans-serif;color-scheme:light}
+:root[data-theme=dark]{--bg:#0E1712;--ink:#E7F0EA;--soft:#A3B5AA;--green:#7FD3A6;--green2:#5DBE8A;--tint:#16261D;--line:#2A3D32;--goldt:#3A3018;--okt:#173A26;--midt:#3E3214;--badt:#43201D;--bad:#F2A59E;--ok:#7FD3A6;--mid:#F0C76A;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E1712;--ink:#E7F0EA;--soft:#A3B5AA;--green:#7FD3A6;--green2:#5DBE8A;--tint:#16261D;--line:#2A3D32;--goldt:#3A3018;--okt:#173A26;--midt:#3E3214;--badt:#43201D;--bad:#F2A59E;--ok:#7FD3A6;--mid:#F0C76A;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);color:var(--green);margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.1}h2{font-size:20px}h3{font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--green);color:#fff}
+.hero .wrap{padding-block:22px 18px;display:flex;flex-direction:column;gap:6px}
+.hero h1{color:#fff}.hero p{margin:0;opacity:.9}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.14);min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--gold);color:#1F2A24}
+.chip{font:600 13px var(--body);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.16);align-self:flex-start}
+</style>
+<header class="hero"><div class="wrap">
+<h1>Boat Noodle Philippines · Daily Sales</h1>
+<span class="chip" id="conn">Connecting…</span>
+<nav><a href="#submit" data-v="submit">Submit report</a><a href="#status" data-v="status">Who has sent</a><a href="#scorecard" data-v="scorecard">Daily scorecard</a><a href="#export" data-v="export">Export to Excel</a></nav>
+</div></header>
+
+<style>
+main{padding-block:20px 80px;display:flex;flex-direction:column;gap:16px}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;color:var(--soft)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.btn{font:600 15px var(--body);min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--green);color:#fff;cursor:pointer}
+:root[data-theme=dark] .btn{color:#0E1712}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.btn.gold{background:var(--gold);color:#1F2A24}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--soft);margin:0}
+.banner{padding:10px 14px;border-radius:10px;background:var(--goldt);font-size:14px}
+.banner.ok{background:var(--okt)}.banner.bad{background:var(--badt)}
+.calc{font-variant-numeric:tabular-nums;font-weight:600;color:var(--green)}
+.pic{max-width:100%;max-height:340px;border-radius:10px;border:1.5px solid var(--line)}
+section[hidden]{display:none}
+</style>
+<main class="wrap">
+
+<section id="v-submit">
+<form class="box" id="form" autocomplete="off">
+<h2>Daily report</h2>
+<div class="grid">
+<label>Outlet<select id="f-outlet" required></select></label>
+<label>Business date<input id="f-date" type="date" required></label>
+</div>
+<h3>Sales</h3>
+<div class="grid">
+<label>Total gross sales (₱)<input id="f-gross" inputmode="decimal" required></label>
+<label>Total net sales (₱)<input id="f-net" inputmode="decimal" required></label>
+<label>Transactions (TC)<input id="f-tc" inputmode="numeric" required></label>
+<label>Guest count (pax)<input id="f-pax" inputmode="numeric" required></label>
+<label>Average check as reported (₱)<input id="f-avg" inputmode="decimal"></label>
+<label>Tips (₱)<input id="f-tip" inputmode="decimal"></label>
+</div>
+<h3>Hours</h3>
+<div class="grid">
+<label>Manager hours<input id="f-mgr" inputmode="decimal" required></label>
+<label>Staff hours<input id="f-staff" inputmode="decimal" required></label>
+</div>
+<h3>Items sold</h3>
+<div class="grid">
+<label>BSB qty<input id="f-bsb" inputmode="numeric" required></label>
+<label>Medium bowl qty<input id="f-mbowl" inputmode="numeric" required></label>
+<label>Small bowl qty<input id="f-addons" inputmode="numeric" required></label>
+</div>
+<p class="note">Bowl count for the tracking sheet = Medium bowl + small bowl: <span class="calc" id="bowl">–</span> · Sales per pax: <span class="calc" id="spp">–</span> · Net sales per labour hour: <span class="calc" id="splh">–</span></p>
+<h3>Daily item-sold picture</h3>
+<label>Photo of the item-sold report<input id="f-photo" type="file" accept="image/*"></label>
+<img id="preview" class="pic" alt="" hidden>
+<label>Remarks (holiday, weather, issues)<textarea id="f-remarks" style="min-height:64px"></textarea></label>
+<div id="exists" class="banner" hidden></div>
+<div class="row"><button class="btn" id="save" type="submit">Submit report</button><span class="note" id="savemsg" role="status"></span></div>
+</form>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.card b{font-family:var(--head);font-size:16px;color:var(--green)}
+.st{display:inline-block;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;align-self:flex-start}
+.st.ok{background:var(--okt);color:var(--ok)}.st.late{background:var(--midt);color:var(--mid)}.st.no{background:var(--badt);color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--tint);color:var(--green);font-weight:600}
+td.c,th.c{text-align:center}td.n,th.n{text-align:right}
+.dot{display:inline-block;width:22px;height:22px;border-radius:6px;line-height:22px;text-align:center;font-size:12px;font-weight:700}
+.dot.ok{background:var(--okt);color:var(--ok)}.dot.late{background:var(--midt);color:var(--mid)}.dot.no{background:var(--badt);color:var(--bad)}.dot.fut{background:transparent;color:var(--line)}
+.name{position:sticky;left:0;background:var(--bg)}
+</style>
+<section id="v-status" hidden>
+<div class="box">
+<div class="row" style="justify-content:space-between"><h2>Who has sent</h2><label style="flex-direction:row;align-items:center;gap:8px">Date <input id="s-date" type="date" style="width:auto"></label></div>
+<p class="note" id="s-dead"></p>
+<div class="cards" id="s-cards"></div>
+</div>
+<div class="box">
+<div class="row" style="justify-content:space-between"><h2>Month view</h2><label style="flex-direction:row;align-items:center;gap:8px">Month <input id="s-month" type="month" style="width:auto"></label></div>
+<p class="note">✓ on time · L late · ✗ not sent</p>
+<div class="scroll"><table id="s-grid"></table></div>
+</div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.kpi{background:var(--tint);border-radius:14px;padding:14px}
+.kpi span{display:block;font-size:13px;color:var(--soft);font-weight:600}
+.kpi b{display:block;font-family:var(--head);font-size:26px;color:var(--green);font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;font-size:13px;font-weight:600}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bars div{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:8px;align-items:center;font-size:14px}
+.bars s{display:block;height:18px;border-radius:6px;background:var(--green2);text-decoration:none}
+</style>
+<section id="v-scorecard" hidden>
+<div class="box">
+<div class="row" style="justify-content:space-between"><h2 id="sc-title">Daily scorecard</h2><label style="flex-direction:row;align-items:center;gap:8px">Date <input id="sc-date" type="date" style="width:auto"></label></div>
+<div class="kpis" id="sc-kpis"></div>
+<h3>Net sales by outlet</h3>
+<div class="bars" id="sc-bars"></div>
+<div class="scroll"><table id="sc-table"></table></div>
+<p class="note">vs LW = same day last week. Sales per pax = gross sales ÷ pax (as in the tracking sheet). Labour hours = manager + staff hours. Bowl count = Medium bowl + small bowl.</p>
+<div id="sc-pics" class="cards"></div>
+</div>
+</section>
+
+<section id="v-export" hidden>
+<div class="box">
+<h2>Export to Excel</h2>
+<p class="note">Builds an Excel file with one sheet per outlet in the same columns as the tracking file (MOA, GC, BT, STA sheets), one row per day, plus an "All data" sheet with every field.</p>
+<div class="grid">
+<label>From<input id="x-from" type="date"></label>
+<label>To<input id="x-to" type="date"></label>
+</div>
+<div class="row"><button class="btn gold" id="x-go" type="button">Download Excel file</button><span class="note" id="x-msg" role="status"></span></div>
+<div class="banner">
+<b>How Khairil pastes it into the tracking file</b><br>
+1. Open the downloaded file and the tracking file.<br>
+2. In the outlet's sheet, select the day rows (from column A) and copy.<br>
+3. In the tracking file, click column A of the first matching date row.<br>
+4. Paste Special → Values → tick <b>Skip blanks</b> → OK. Blank cells are skipped, so the formula columns stay untouched.
+</div>
+</div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+const OUT=[
+ {id:'MOA',name:'SM Mall of Asia',code:'',sheet:'MOA',cols:{date:'B',gross:'E',net:'F',tc:'J',pax:'K',mgr:'N',staff:'O',bowl:'Z'},re:/moa|mall of asia/i},
+ {id:'GC',name:'SM Grand Central',code:'',sheet:'GC',cols:{date:'A',gross:'D',net:'E',tc:'I',pax:'J',mgr:'M',staff:'N',bowl:'Y'},re:/grand|\bgc\b/i},
+ {id:'BT',name:'Bench Tower BGC',code:'',sheet:'BT',cols:{date:'A',gross:'D',net:'E',tc:'J',pax:'K',mgr:'N',staff:'O',bowl:'Z'},re:/tower|bgc|bench/i},
+ {id:'SR',name:'SM Sta. Rosa',code:'',sheet:'STA',cols:{date:'A',gross:'D',net:'E',tc:'I',pax:'J',mgr:'M',staff:'N',bowl:'Y'},re:/rosa/i}];
+// ===== SETTINGS =====
+// Paste the Google Apps Script web app link here (see README). Leave empty when opened as a Claude page.
+const API_URL='https://script.google.com/macros/s/AKfycbwnOTNLp8zBciF_k2iZ_n_oHdWex4LN_Xb34xULHotgnrddXuf7spuVfHIRMS4KHLv3wQ/exec';
+const DEADLINE_HOUR=12; // report for a day is due by 12:00 noon the next day
+const NUM=['gross','net','tc','pax','avg','tip','mgr','staff','bsb','mbowl','addons'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const yday=()=>addDays(today(),-1);
+const num=v=>{if(v==null)return null;const s=String(v).replace(/[₱,\s]|php|p(?=\d)/gi,'');if(s==='')return null;const n=Number(s);return isFinite(n)?n:null};
+const fmt=(n,d=0)=>n==null||!isFinite(n)?'–':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const peso=n=>n==null?'–':'₱'+fmt(n,0);
+const nice=s=>parseYmd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const oById=id=>OUT.find(o=>o.id===id);
+let db=null,assets=null,downloads=null,rows={},photoFile=null,mode=null;
+
+$('f-outlet').innerHTML=OUT.map(o=>`<option value="${o.id}">${esc(o.name)}${o.code?' ('+o.code+')':''}</option>`).join('');
+$('f-date').value=yday();$('f-date').max=today();
+$('s-date').value=yday();$('sc-date').value=yday();$('s-month').value=yday().slice(0,7);
+$('x-from').value=yday().slice(0,8)+'01';$('x-to').value=yday();
+$('s-dead').textContent=`A day's report is due by ${DEADLINE_HOUR}:00 noon the next day.`;
+
+// ---- views ----
+const VIEWS=['submit','status','scorecard','export'];
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'submit';
+ VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)&&a.setAttribute('aria-current','page'));
+ render();}
+addEventListener('hashchange',show);
+
+// ---- live calcs ----
+function vals(){const r={};NUM.forEach(k=>r[k]=num($('f-'+k).value));return r}
+function calc(){const v=vals();const bowl=(v.mbowl??0)+(v.addons??0);
+ $('bowl').textContent=v.mbowl==null&&v.addons==null?'–':fmt(bowl);
+ $('spp').textContent=v.gross&&v.pax?'₱'+fmt(v.gross/v.pax,2):'–';
+ const h=(v.mgr??0)+(v.staff??0);$('splh').textContent=v.net&&h?'₱'+fmt(v.net/h,0):'–';}
+$('form').addEventListener('input',calc);
+$('f-photo').addEventListener('change',e=>{photoFile=e.target.files[0]||null;const p=$('preview');if(photoFile){p.src=URL.createObjectURL(photoFile);p.hidden=false}else p.hidden=true});
+function docId(o,d){return o+'_'+d}
+function checkExists(){const r=rows[docId($('f-outlet').value,$('f-date').value)];const b=$('exists');
+ if(r){b.hidden=false;b.textContent=`A report for this outlet and date was already sent (${new Date(r.submittedAt).toLocaleString('en-GB')}). Submitting again will replace it.`;$('save').textContent='Update report'}
+ else{b.hidden=true;$('save').textContent='Submit report'}}
+$('f-outlet').addEventListener('change',checkExists);$('f-date').addEventListener('change',checkExists);
+
+// ---- save ----
+$('form').addEventListener('submit',async e=>{e.preventDefault();const msg=$('savemsg');
+ if(!mode){msg.textContent='Not connected yet. Please wait a moment and try again.';return}
+ const v=vals();for(const k of['gross','net','tc','pax','mgr','staff','bsb','mbowl','addons'])if(v[k]==null){msg.textContent='Please fill in all the required numbers.';$('f-'+k).focus();return}
+ if(v.net>v.gross){msg.textContent='Net sales is higher than gross sales. Please check.';return}
+ $('save').disabled=true;msg.textContent='Saving…';
+ try{const o=$('f-outlet').value,d=$('f-date').value,id=docId(o,d),old=rows[id];
+  let photoId=old?.photoId||null;
+  let photoUrl=old?.photoUrl||null;
+  if(photoFile){msg.textContent='Uploading photo…';const up=await savePhoto(photoFile,id);photoId=up.id;photoUrl=up.url}
+  const rec={outlet:o,date:d,...v,bowl:(v.mbowl??0)+(v.addons??0),remarks:$('f-remarks').value.trim(),photoId,photoUrl,submittedAt:new Date().toISOString(),
+   firstSubmittedAt:old?.firstSubmittedAt||old?.submittedAt||new Date().toISOString(),edits:old?(old.edits||0)+1:0};
+  await saveRec(id,rec);
+  msg.textContent=`Saved: ${oById(o).name}, ${nice(d)}. Thank you!`;
+  $('form').reset();photoFile=null;$('preview').hidden=true;$('f-date').value=yday();calc();checkExists();
+ }catch(err){msg.textContent='Not saved: '+(err?.message||err)}finally{$('save').disabled=false}});
+
+// ---- status ----
+function stateOf(o,d){const r=rows[docId(o,d)];if(!r)return d>=today()?'fut':'no';
+ const due=parseYmd(addDays(d,1));due.setHours(DEADLINE_HOUR,0,0,0);return new Date(r.firstSubmittedAt||r.submittedAt)<=due?'ok':'late'}
+function renderStatus(){const d=$('s-date').value;
+ $('s-cards').innerHTML=OUT.map(o=>{const s=stateOf(o.id,d),r=rows[docId(o.id,d)];
+  const lab={ok:'Sent on time',late:'Sent late',no:'Not sent',fut:'Not due yet'}[s];
+  return `<div class="card"><b>${esc(o.name)}</b><span class="st ${s==='fut'?'no':s}">${lab}</span><span class="note">${r?'At '+esc(new Date(r.firstSubmittedAt||r.submittedAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+(r.edits?` · edited ${r.edits}×`:''):'—'}</span>${r?`<span class="note">Net ${peso(r.net)} · ${fmt(r.pax)} pax</span>`:''}</div>`}).join('');
+ const m=$('s-month').value;if(!m)return;const[y,mo]=m.split('-').map(Number);const n=new Date(y,mo,0).getDate();
+ let h='<tr><th class="name">Outlet</th>';for(let i=1;i<=n;i++)h+=`<th class="c">${i}</th>`;h+='<th class="c">Sent</th></tr>';
+ for(const o of OUT){let sent=0,due=0;h+=`<tr><td class="name">${esc(o.id)}</td>`;
+  for(let i=1;i<=n;i++){const d=`${m}-${pad(i)}`,s=stateOf(o.id,d);if(s!=='fut'){due++;if(s!=='no')sent++}
+   h+=`<td class="c"><span class="dot ${s}" title="${d}">${{ok:'✓',late:'L',no:'✗',fut:'·'}[s]}</span></td>`}
+  h+=`<td class="c"><b>${sent}/${due}</b></td></tr>`}
+ $('s-grid').innerHTML=h;}
+$('s-date').addEventListener('change',renderStatus);$('s-month').addEventListener('change',renderStatus);
+
+// ---- scorecard ----
+function delta(a,b){if(a==null||!b)return '';const p=(a/b-1)*100;return `<i class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),1)}% vs LW</i>`}
+function renderScore(){const d=$('sc-date').value,lw=addDays(d,-7);$('sc-title').textContent='Daily scorecard · '+nice(d);
+ const R=OUT.map(o=>({o,r:rows[docId(o.id,d)],p:rows[docId(o.id,lw)]}));
+ const sum=(k,w='r')=>R.reduce((s,x)=>s+(x[w]?.[k]||0),0);
+ const sent=R.filter(x=>x.r).length,net=sum('net'),netLW=sum('net','p'),pax=sum('pax'),gross=sum('gross'),hrs=sum('mgr')+sum('staff');
+ const mtdStart=d.slice(0,8)+'01';let mtd=0;for(const id in rows){const r=rows[id];if(r.date>=mtdStart&&r.date<=d)mtd+=r.net||0}
+ $('sc-kpis').innerHTML=[['Net sales, all outlets',peso(net),delta(net,netLW)],['Reports received',`${sent} of ${OUT.length}`,''],['Guests',fmt(pax),''],['Sales per pax',pax?'₱'+fmt(gross/pax,0):'–',''],['Net sales per labour hour',hrs?'₱'+fmt(net/hrs,0):'–',''],['Net sales month to date',peso(mtd),'']]
+  .map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b>${c}</div>`).join('');
+ const mx=Math.max(1,...R.map(x=>x.r?.net||0));
+ $('sc-bars').innerHTML=R.map(x=>`<div><span>${esc(x.o.id)}</span><span>${x.r?`<s style="width:${(x.r.net/mx*100).toFixed(1)}%"></s>`:'<span class="note">not sent</span>'}</span><span class="calc" style="text-align:right">${x.r?peso(x.r.net):''}</span></div>`).join('');
+ let h='<tr><th class="name">Outlet</th><th class="n">Net sales</th><th class="n">vs LW</th><th class="n">TC</th><th class="n">Pax</th><th class="n">Sales/pax</th><th class="n">Labour hrs</th><th class="n">Net/labour hr</th><th class="n">BSB</th><th class="n">Medium bowl</th><th class="n">Small bowl</th><th class="n">Bowl/pax</th><th class="n">Tips</th></tr>';
+ for(const{o,r,p}of R){if(!r){h+=`<tr><td class="name">${esc(o.id)}</td><td colspan="12" class="note">Not sent</td></tr>`;continue}
+  const hr=(r.mgr||0)+(r.staff||0),lwp=p?.net?(r.net/p.net-1)*100:null;
+  h+=`<tr><td class="name">${esc(o.id)}</td><td class="n">${fmt(r.net,0)}</td><td class="n ${lwp==null?'':lwp>=0?'up':'dn'}">${lwp==null?'–':(lwp>=0?'+':'')+fmt(lwp,1)+'%'}</td><td class="n">${fmt(r.tc)}</td><td class="n">${fmt(r.pax)}</td><td class="n">${r.pax?fmt(r.gross/r.pax,0):'–'}</td><td class="n">${fmt(hr,1)}</td><td class="n">${hr?fmt(r.net/hr,0):'–'}</td><td class="n">${fmt(r.bsb)}</td><td class="n">${fmt(r.mbowl)}</td><td class="n">${fmt(r.addons)}</td><td class="n">${r.pax?fmt(r.bowl/r.pax,2):'–'}</td><td class="n">${fmt(r.tip,0)}</td></tr>`}
+ $('sc-table').innerHTML=h;
+ $('sc-pics').innerHTML=R.filter(x=>picUrl(x.r)||x.r?.remarks).map(x=>`<div class="card"><b>${esc(x.o.name)}</b>${picUrl(x.r)?`<a href="${esc(picUrl(x.r))}"><img class="pic" src="${esc(picUrl(x.r))}" alt="Item-sold report, ${esc(x.o.id)}"></a>`:''}${x.r.remarks?`<span class="note">${esc(x.r.remarks)}</span>`:''}</div>`).join('');}
+$('sc-date').addEventListener('change',renderScore);
+
+// ---- export ----
+const colN=L=>L.split('').reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1;
+$('x-go').addEventListener('click',async()=>{const msg=$('x-msg');const a=$('x-from').value,b=$('x-to').value;
+ if(!a||!b||a>b){msg.textContent='Please choose a valid date range.';return}
+ if(!window.XLSX){msg.textContent='Still loading the Excel tool, please try again in a moment.';return}
+ const days=[];for(let d=a;d<=b;d=addDays(d,1))days.push(d);
+ const wb=XLSX.utils.book_new();
+ for(const o of OUT){const width=Math.max(...Object.values(o.cols).map(colN))+1;
+  const head=Array(width).fill(null);const names={date:'Date',gross:'Gross Sales',net:'Net Sales',tc:'TC',pax:'Pax Count',mgr:'Ttl Manager Hrs',staff:'Ttl Regular Hrs',bowl:'Bowl Count'};
+  for(const k in o.cols)head[colN(o.cols[k])]=names[k];
+  const aoa=[head];for(const d of days){const r=rows[docId(o.id,d)],line=Array(width).fill(null);line[colN(o.cols.date)]=parseYmd(d);
+   if(r)for(const k in o.cols)if(k!=='date')line[colN(o.cols[k])]=r[k]??null;aoa.push(line)}
+  const ws=XLSX.utils.aoa_to_sheet(aoa,{cellDates:true});for(let i=1;i<aoa.length;i++){const c=ws[XLSX.utils.encode_cell({r:i,c:colN(o.cols.date)})];if(c)c.z='d-mmm-yy'}
+  XLSX.utils.book_append_sheet(wb,ws,o.sheet)}
+ const all=[['Outlet','Date','Gross sales','Net sales','TC','Pax','Avg check (reported)','Manager hrs','Staff hrs','BSB','Medium bowl','Small bowl','Bowl count','Tips','Remarks','Submitted at','Edits']];
+ for(const d of days)for(const o of OUT){const r=rows[docId(o.id,d)];if(r)all.push([o.id,parseYmd(d),r.gross,r.net,r.tc,r.pax,r.avg,r.mgr,r.staff,r.bsb,r.mbowl,r.addons,r.bowl,r.tip,r.remarks||'',r.submittedAt,r.edits||0])}
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(all,{cellDates:true}),'All data');
+ const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const name=`BN_PH_Daily_${a}_to_${b}.xlsx`;
+ const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ if(mode==='api'){const u=URL.createObjectURL(blob),a2=document.createElement('a');a2.href=u;a2.download=name;document.body.appendChild(a2);a2.click();a2.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);msg.textContent='Downloaded '+name;return}
+ if(!downloads){msg.textContent='Download is not available for this account.';return}
+ try{await downloads.save({filename:name,data:blob});msg.textContent='Saved '+name}
+ catch(err){msg.textContent='Download cancelled or blocked: '+(err?.message||err)}});
+
+// ---- render & data ----
+function render(){const v=location.hash.slice(1);if(v==='status')renderStatus();else if(v==='scorecard')renderScore();checkExists()}
+show();calc();
+// ---- store: Google Apps Script link (GitHub, no sign-in) or Claude page ----
+const picUrl=r=>!r?null:r.photoUrl&&/^https:\/\//.test(r.photoUrl)?r.photoUrl:r.photoId&&mode==='claude'?'/_blob/'+encodeURIComponent(r.photoId):null;
+async function apiGet(p){const r=await fetch(API_URL+'?'+new URLSearchParams(p));const j=await r.json();if(!j.ok)throw new Error(j.error||'load failed');return j}
+async function apiPost(b){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(j.error||'save failed');return j}
+async function saveRec(id,rec){if(mode==='api'){await apiPost({action:'set',id,data:rec});await loadApi()}else await db.collection('reports').doc(id).set(rec)}
+function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>no(new Error('Could not read the photo'));im.src=URL.createObjectURL(file)})}
+async function savePhoto(file,id){if(mode==='api'){const data=(await shrink(file)).split(',')[1];const j=await apiPost({action:'photo',name:id+'.jpg',data});return{id:j.id,url:j.url}}
+ if(!assets)throw new Error('Photo upload is not available here.');const up=await assets.upload(file);return{id:up.id,url:null}}
+async function loadApi(){const j=await apiGet({action:'list'});const n={};(j.docs||[]).forEach(d=>n[d.id]=d.data);rows=n;render()}
+(async()=>{
+ if(API_URL){mode='api';$('conn').textContent='Connecting…';
+  try{await loadApi();$('conn').textContent='🟢 Online · reports go to the shared record';setInterval(()=>loadApi().catch(()=>{}),60000)}
+  catch(e){$('conn').textContent='🔴 Cannot reach the record. Check the internet and reload.'}
+  return}
+ const c=window.claude;if(!c?.use){$('conn').textContent='Not connected: add the web app link in the settings (see README).';return}
+ const t=setTimeout(()=>{if(!db)$('conn').textContent='Still connecting…'},10000);
+ db=await c.use('db');clearTimeout(t);
+ if(!db){$('conn').textContent='🟡 Sign in to Claude to submit';return}
+ mode='claude';$('conn').textContent='🟢 Online · reports go to the shared record';
+ c.use('assets').then(a=>assets=a);c.use('downloads').then(d=>{downloads=d;if(!d)$('x-go').disabled=true});
+ db.collection('reports').onSnapshot(s=>{const n={};s.docs.forEach(d=>n[d.id]=d.data());rows=n;render()},e=>{$('conn').textContent='Could not load reports: '+(e?.message||e)});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
