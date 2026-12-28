@@ -31,13 +31,13 @@ nav.side-nav a:focus-visible{outline:3px solid #F5B82E;outline-offset:2px}
 </style></head><body>
 <aside class="side"><a class="side-logo" href="./" aria-label="Home"><img src="img/logo-white.png" alt="Boat Noodle"></a>
 <nav class="side-nav" aria-label="Menu">
-<a href="#submit" data-v="submit">🏠 Home</a>
-<a href="#status" data-v="status">✅ Who has sent</a>
-<a href="#scorecard" data-v="scorecard">📋 Daily scorecard</a>
-<a href="#export" data-v="export">📥 Export to Excel</a>
-<div class="side-lab">Sales dashboard</div>
-<a href="dashboard.html#monthly">📊 Monthly sales</a>
-<a href="dashboard.html#weekly">📅 Weekly sales</a>
+<a href="#submit" data-v="submit">Home</a>
+<a href="#status" data-v="status">Submission Status</a>
+<a href="#scorecard" data-v="scorecard">Daily Performance</a>
+<a href="#export" data-v="export">Export Data</a>
+<div class="side-lab">Sales Dashboard</div>
+<a href="dashboard.html#monthly">Monthly Performance</a>
+<a href="dashboard.html#weekly">Weekly Performance</a>
 </nav></aside>
 
 <style>
@@ -131,7 +131,7 @@ td.c,th.c{text-align:center}td.n,th.n{text-align:right}
 </style>
 <section id="v-status" hidden>
 <div class="box">
-<div class="row" style="justify-content:space-between"><h2>Who has sent</h2><label style="flex-direction:row;align-items:center;gap:8px">Date <input id="s-date" type="date" style="width:auto"></label></div>
+<div class="row" style="justify-content:space-between"><h2>Submission Status</h2><label style="flex-direction:row;align-items:center;gap:8px">Date <input id="s-date" type="date" style="width:auto"></label></div>
 <div class="cards" id="s-cards"></div>
 </div>
 <div class="box">
@@ -154,7 +154,7 @@ td.c,th.c{text-align:center}td.n,th.n{text-align:right}
 </style>
 <section id="v-scorecard" hidden>
 <div class="box">
-<div class="row" style="justify-content:space-between"><h2 id="sc-title">Daily scorecard</h2><label style="flex-direction:row;align-items:center;gap:8px">Date <input id="sc-date" type="date" style="width:auto"></label></div>
+<div class="row" style="justify-content:space-between"><h2 id="sc-title">Daily Performance</h2><label style="flex-direction:row;align-items:center;gap:8px">Date <input id="sc-date" type="date" style="width:auto"></label></div>
 <div class="kpis" id="sc-kpis"></div>
 <h3>Net sales by outlet</h3>
 <div class="bars" id="sc-bars"></div>
@@ -166,7 +166,7 @@ td.c,th.c{text-align:center}td.n,th.n{text-align:right}
 
 <section id="v-export" hidden>
 <div class="box">
-<h2>Export to Excel</h2>
+<h2>Export Data</h2>
 <p class="note">Builds an Excel file with one sheet per outlet in the same columns as the tracking file (MOA, GC, BT, STA sheets), one row per day, plus an "All data" sheet with every field.</p>
 <div class="grid">
 <label>From<input id="x-from" type="date"></label>
@@ -275,7 +275,7 @@ $('s-date').addEventListener('change',renderStatus);$('s-month').addEventListene
 
 // ---- scorecard ----
 function delta(a,b){if(a==null||!b)return '';const p=(a/b-1)*100;return `<i class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),1)}% vs LW</i>`}
-function renderScore(){const d=$('sc-date').value,lw=addDays(d,-7);$('sc-title').textContent='Daily scorecard · '+nice(d);
+function renderScore(){const d=$('sc-date').value,lw=addDays(d,-7);$('sc-title').textContent='Daily Performance · '+nice(d);
  const R=OUT.map(o=>({o,r:rec(o.id,d),p:rec(o.id,lw)}));
  const sum=(k,w='r')=>R.reduce((s,x)=>s+(x[w]?.[k]||0),0);
  const sent=R.filter(x=>x.r&&!x.r.fromFile).length,fileDay=R.some(x=>x.r?.fromFile),net=sum('net'),netLW=sum('net','p'),pax=sum('pax'),gross=sum('gross'),hrs=sum('mgr')+sum('staff');
